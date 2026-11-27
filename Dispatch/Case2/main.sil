@@ -1,0 +1,247 @@
+sil_stage canonical
+
+import Builtin
+import Swift
+import SwiftShims
+
+import Foundation
+
+protocol ExampleProtocol {
+}
+
+extension ExampleProtocol {
+  func exampleFunction()
+}
+
+struct ExampleStruct : ExampleProtocol {
+  func exampleFunction()
+  init()
+}
+
+@_hasStorage @_hasInitialValue let example1: any ExampleProtocol { get }
+
+@_hasStorage @_hasInitialValue let example2: ExampleStruct { get }
+
+// example1
+sil_global hidden [let] @main.example1 : main.ExampleProtocol : $any ExampleProtocol
+
+// example2
+sil_global hidden [let] @main.example2 : main.ExampleStruct : $ExampleStruct
+
+// main
+// Isolation: unspecified
+sil @main : $@convention(c) (Int32, UnsafeMutablePointer<Optional<UnsafeMutablePointer<Int8>>>) -> Int32 {
+bb0(%0 : $Int32, %1 : $UnsafeMutablePointer<Optional<UnsafeMutablePointer<Int8>>>):
+  alloc_global @main.example1 : main.ExampleProtocol // id: %2
+  %3 = global_addr @main.example1 : main.ExampleProtocol : $*any ExampleProtocol // users: %9, %7
+  %4 = metatype $@thin ExampleStruct.Type         // user: %6
+  // function_ref ExampleStruct.init()
+  %5 = function_ref @main.ExampleStruct.init() -> main.ExampleStruct : $@convention(method) (@thin ExampleStruct.Type) -> ExampleStruct // user: %6
+  %6 = apply %5(%4) : $@convention(method) (@thin ExampleStruct.Type) -> ExampleStruct // user: %8
+  %7 = init_existential_addr %3, $ExampleStruct   // user: %8
+  store %6 to %7                                  // id: %8
+  %9 = open_existential_addr immutable_access %3 to $*@opened("008C46C0-EA02-11F1-9DFE-CE71D08F0F0B", any ExampleProtocol) Self // users: %11, %11
+  // function_ref ExampleProtocol.exampleFunction()
+  %10 = function_ref @(extension in main):main.ExampleProtocol.exampleFunction() -> () : $@convention(method) <τ_0_0 where τ_0_0 : ExampleProtocol> (@in_guaranteed τ_0_0) -> () // user: %11
+  %11 = apply %10<@opened("008C46C0-EA02-11F1-9DFE-CE71D08F0F0B", any ExampleProtocol) Self>(%9) : $@convention(method) <τ_0_0 where τ_0_0 : ExampleProtocol> (@in_guaranteed τ_0_0) -> () // type-defs: %9
+  alloc_global @main.example2 : main.ExampleStruct // id: %12
+  %13 = global_addr @main.example2 : main.ExampleStruct : $*ExampleStruct // user: %17
+  %14 = metatype $@thin ExampleStruct.Type        // user: %16
+  // function_ref ExampleStruct.init()
+  %15 = function_ref @main.ExampleStruct.init() -> main.ExampleStruct : $@convention(method) (@thin ExampleStruct.Type) -> ExampleStruct // user: %16
+  %16 = apply %15(%14) : $@convention(method) (@thin ExampleStruct.Type) -> ExampleStruct // users: %17, %19
+  store %16 to %13                                // id: %17
+  // function_ref ExampleStruct.exampleFunction()
+  %18 = function_ref @main.ExampleStruct.exampleFunction() -> () : $@convention(method) (ExampleStruct) -> () // user: %19
+  %19 = apply %18(%16) : $@convention(method) (ExampleStruct) -> ()
+  %20 = integer_literal $Builtin.Int32, 0         // user: %21
+  %21 = struct $Int32 (%20)                       // user: %22
+  return %21                                      // id: %22
+} // end sil function 'main'
+
+// ExampleStruct.init()
+// Isolation: unspecified
+sil hidden @main.ExampleStruct.init() -> main.ExampleStruct : $@convention(method) (@thin ExampleStruct.Type) -> ExampleStruct {
+// %0 "$metatype"
+bb0(%0 : $@thin ExampleStruct.Type):
+  %1 = alloc_stack [var_decl] $ExampleStruct, var, name "self", type $ExampleStruct // users: %2, %3
+  %2 = load %1                                    // user: %4
+  dealloc_stack %1                                // id: %3
+  return %2                                       // id: %4
+} // end sil function 'main.ExampleStruct.init() -> main.ExampleStruct'
+
+// ExampleProtocol.exampleFunction()
+// Isolation: unspecified
+sil hidden @(extension in main):main.ExampleProtocol.exampleFunction() -> () : $@convention(method) <Self where Self : ExampleProtocol> (@in_guaranteed Self) -> () {
+// %0 "self"                                      // user: %1
+bb0(%0 : $*Self):
+  debug_value %0, let, name "self", argno 1, expr op_deref // id: %1
+  %2 = integer_literal $Builtin.Word, 1           // user: %4
+  // function_ref _allocateUninitializedArray<A>(_:)
+  %3 = function_ref @Swift._allocateUninitializedArray<A>(Builtin.Word) -> ([A], Builtin.RawPointer) : $@convention(thin) <τ_0_0> (Builtin.Word) -> (@owned Array<τ_0_0>, Builtin.RawPointer) // user: %4
+  %4 = apply %3<Any>(%2) : $@convention(thin) <τ_0_0> (Builtin.Word) -> (@owned Array<τ_0_0>, Builtin.RawPointer) // user: %5
+  %5 = tuple_extract %4, 0                        // users: %6, %20
+  %6 = struct_extract %5, #Array._buffer          // user: %7
+  %7 = struct_extract %6, #_ArrayBuffer._storage  // user: %8
+  %8 = struct_extract %7, #_BridgeStorage.rawValue // user: %9
+  %9 = unchecked_ref_cast %8 to $__ContiguousArrayStorageBase // user: %10
+  %10 = ref_tail_addr %9, $Any                    // user: %17
+  %11 = string_literal utf8 "Protocol Extension"  // user: %16
+  %12 = integer_literal $Builtin.Word, 18         // user: %16
+  %13 = integer_literal $Builtin.Int1, -1         // user: %16
+  %14 = metatype $@thin String.Type               // user: %16
+  // function_ref String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
+  %15 = function_ref @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %16
+  %16 = apply %15(%11, %12, %13, %14) : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %18
+  %17 = init_existential_addr %10, $String        // user: %18
+  store %16 to %17                                // id: %18
+  // function_ref _finalizeUninitializedArray<A>(_:)
+  %19 = function_ref @Swift._finalizeUninitializedArray<A>(__owned [A]) -> [A] : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // user: %20
+  %20 = apply %19<Any>(%5) : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // users: %29, %26
+  // function_ref default argument 1 of print(_:separator:terminator:)
+  %21 = function_ref @default argument 1 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %22
+  %22 = apply %21() : $@convention(thin) () -> @owned String // users: %28, %26
+  // function_ref default argument 2 of print(_:separator:terminator:)
+  %23 = function_ref @default argument 2 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %24
+  %24 = apply %23() : $@convention(thin) () -> @owned String // users: %27, %26
+  // function_ref print(_:separator:terminator:)
+  %25 = function_ref @Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> () // user: %26
+  %26 = apply %25(%20, %22, %24) : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> ()
+  release_value %24                               // id: %27
+  release_value %22                               // id: %28
+  release_value %20                               // id: %29
+  %30 = tuple ()                                  // user: %31
+  return %30                                      // id: %31
+} // end sil function '(extension in main):main.ExampleProtocol.exampleFunction() -> ()'
+
+// ExampleStruct.exampleFunction()
+// Isolation: unspecified
+sil hidden @main.ExampleStruct.exampleFunction() -> () : $@convention(method) (ExampleStruct) -> () {
+// %0 "self"                                      // user: %1
+bb0(%0 : $ExampleStruct):
+  debug_value %0, let, name "self", argno 1       // id: %1
+  %2 = integer_literal $Builtin.Word, 1           // user: %4
+  // function_ref _allocateUninitializedArray<A>(_:)
+  %3 = function_ref @Swift._allocateUninitializedArray<A>(Builtin.Word) -> ([A], Builtin.RawPointer) : $@convention(thin) <τ_0_0> (Builtin.Word) -> (@owned Array<τ_0_0>, Builtin.RawPointer) // user: %4
+  %4 = apply %3<Any>(%2) : $@convention(thin) <τ_0_0> (Builtin.Word) -> (@owned Array<τ_0_0>, Builtin.RawPointer) // user: %5
+  %5 = tuple_extract %4, 0                        // users: %6, %20
+  %6 = struct_extract %5, #Array._buffer          // user: %7
+  %7 = struct_extract %6, #_ArrayBuffer._storage  // user: %8
+  %8 = struct_extract %7, #_BridgeStorage.rawValue // user: %9
+  %9 = unchecked_ref_cast %8 to $__ContiguousArrayStorageBase // user: %10
+  %10 = ref_tail_addr %9, $Any                    // user: %17
+  %11 = string_literal utf8 "ExampleStruct"       // user: %16
+  %12 = integer_literal $Builtin.Word, 13         // user: %16
+  %13 = integer_literal $Builtin.Int1, -1         // user: %16
+  %14 = metatype $@thin String.Type               // user: %16
+  // function_ref String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
+  %15 = function_ref @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %16
+  %16 = apply %15(%11, %12, %13, %14) : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %18
+  %17 = init_existential_addr %10, $String        // user: %18
+  store %16 to %17                                // id: %18
+  // function_ref _finalizeUninitializedArray<A>(_:)
+  %19 = function_ref @Swift._finalizeUninitializedArray<A>(__owned [A]) -> [A] : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // user: %20
+  %20 = apply %19<Any>(%5) : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // users: %29, %26
+  // function_ref default argument 1 of print(_:separator:terminator:)
+  %21 = function_ref @default argument 1 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %22
+  %22 = apply %21() : $@convention(thin) () -> @owned String // users: %28, %26
+  // function_ref default argument 2 of print(_:separator:terminator:)
+  %23 = function_ref @default argument 2 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %24
+  %24 = apply %23() : $@convention(thin) () -> @owned String // users: %27, %26
+  // function_ref print(_:separator:terminator:)
+  %25 = function_ref @Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> () // user: %26
+  %26 = apply %25(%20, %22, %24) : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> ()
+  release_value %24                               // id: %27
+  release_value %22                               // id: %28
+  release_value %20                               // id: %29
+  %30 = tuple ()                                  // user: %31
+  return %30                                      // id: %31
+} // end sil function 'main.ExampleStruct.exampleFunction() -> ()'
+
+// _allocateUninitializedArray<A>(_:)
+// Isolation: unspecified
+sil [heuristic_always_inline] [_semantics "array.uninitialized_intrinsic"] @Swift._allocateUninitializedArray<A>(Builtin.Word) -> ([A], Builtin.RawPointer) : $@convention(thin) <Element> (Builtin.Word) -> (@owned Array<Element>, Builtin.RawPointer)
+
+// String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
+// Isolation: unspecified
+sil [heuristic_always_inline] [readonly] [_semantics "string.makeUTF8"] @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String
+
+// _finalizeUninitializedArray<A>(_:)
+// Isolation: unspecified
+sil shared [export_implementation] [readnone] [_semantics "array.finalize_intrinsic"] @Swift._finalizeUninitializedArray<A>(__owned [A]) -> [A] : $@convention(thin) <Element> (@owned Array<Element>) -> @owned Array<Element> {
+[%0: escape! v** => %r.v**, escape! v**.c*.v** => %r.v**.c*.v**]
+// %0                                             // user: %2
+bb0(%0 : $Array<Element>):
+  %1 = alloc_stack [var_decl] $Array<Element>     // users: %5, %2, %6, %4
+  store %0 to %1                                  // id: %2
+  // function_ref Array._endMutation()
+  %3 = function_ref @Swift.Array._endMutation() -> () : $@convention(method) <τ_0_0> (@inout Array<τ_0_0>) -> () // user: %4
+  %4 = apply %3<Element>(%1) : $@convention(method) <τ_0_0> (@inout Array<τ_0_0>) -> ()
+  %5 = load %1                                    // user: %7
+  dealloc_stack %1                                // id: %6
+  return %5                                       // id: %7
+} // end sil function 'Swift._finalizeUninitializedArray<A>(__owned [A]) -> [A]'
+
+// default argument 1 of print(_:separator:terminator:)
+// Isolation: unspecified
+sil shared @default argument 1 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String {
+[global: read,copy,deinit_barrier]
+bb0:
+  %0 = string_literal utf8 " "                    // user: %5
+  %1 = integer_literal $Builtin.Word, 1           // user: %5
+  %2 = integer_literal $Builtin.Int1, -1          // user: %5
+  %3 = metatype $@thin String.Type                // user: %5
+  // function_ref String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
+  %4 = function_ref @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %5
+  %5 = apply %4(%0, %1, %2, %3) : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %6
+  return %5                                       // id: %6
+} // end sil function 'default argument 1 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> ()'
+
+// default argument 2 of print(_:separator:terminator:)
+// Isolation: unspecified
+sil shared @default argument 2 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String {
+[global: read,copy,deinit_barrier]
+bb0:
+  %0 = string_literal utf8 "\n"                   // user: %5
+  %1 = integer_literal $Builtin.Word, 1           // user: %5
+  %2 = integer_literal $Builtin.Int1, -1          // user: %5
+  %3 = metatype $@thin String.Type                // user: %5
+  // function_ref String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
+  %4 = function_ref @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %5
+  %5 = apply %4(%0, %1, %2, %3) : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %6
+  return %5                                       // id: %6
+} // end sil function 'default argument 2 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> ()'
+
+// print(_:separator:terminator:)
+// Isolation: unspecified
+sil @Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> ()
+
+// Array._endMutation()
+// Isolation: unspecified
+sil shared [export_implementation] [_semantics "array.end_mutation"] @Swift.Array._endMutation() -> () : $@convention(method) <Element> (@inout Array<Element>) -> () {
+[%0: noescape! **, read s0.s0.s0.v**, write v**]
+[global: ]
+// %0                                             // users: %9, %1
+bb0(%0 : $*Array<Element>):
+  %1 = struct_element_addr %0, #Array._buffer     // user: %2
+  %2 = struct_element_addr %1, #_ArrayBuffer._storage // user: %3
+  %3 = struct_element_addr %2, #_BridgeStorage.rawValue // user: %4
+  %4 = load %3                                    // user: %5
+  %5 = end_cow_mutation %4                        // user: %6
+  %6 = struct $_BridgeStorage<__ContiguousArrayStorageBase> (%5) // user: %7
+  %7 = struct $_ArrayBuffer<Element> (%6)         // user: %8
+  %8 = struct $Array<Element> (%7)                // user: %9
+  store %8 to %0                                  // id: %9
+  %10 = tuple ()                                  // user: %11
+  return %10                                      // id: %11
+} // end sil function 'Swift.Array._endMutation() -> ()'
+
+sil_witness_table hidden ExampleStruct: ExampleProtocol module main {
+}
+
+
+
+// Mappings from '#fileID' to '#filePath':
+//   'main/main.swift' => 'main.swift'
+
+
