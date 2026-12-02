@@ -37,6 +37,7 @@
 		969E0B7E30B90627008F7847 /* Case1 */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Case1; sourceTree = BUILT_PRODUCTS_DIR; };
 		969E0B9330B90E5F008F7847 /* Case2 */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Case2; sourceTree = BUILT_PRODUCTS_DIR; };
 		969E0B9E30B913C9008F7847 /* Case3 */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Case3; sourceTree = BUILT_PRODUCTS_DIR; };
+		969E0BBA30B9327D008F7847 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -79,6 +80,7 @@
 		969E0B6730B9060F008F7847 = {
 			isa = PBXGroup;
 			children = (
+				969E0BBA30B9327D008F7847 /* README.md */,
 				969E0B7F30B90627008F7847 /* Case1 */,
 				969E0B9430B90E5F008F7847 /* Case2 */,
 				969E0B9F30B913C9008F7847 /* Case3 */,

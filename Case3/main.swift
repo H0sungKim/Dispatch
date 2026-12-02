@@ -8,13 +8,13 @@
 import Foundation
 
 class ExampleSuperClass {
-    func exampleFunction(value: Int = 10) {
+    func exampleFunction(value: String = "ExampleSuperClass") {
         print("ExampleSuperClass:", value)
     }
 }
 
 class ExampleSubClass: ExampleSuperClass {
-    override func exampleFunction(value: Int = 20) {
+    override func exampleFunction(value: String = "ExampleSubClass") {
         print("ExampleSubClass:", value)
     }
 }

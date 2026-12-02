@@ -17,14 +17,14 @@ extension ExampleProtocol {
     }
 }
 
-struct ExampleStruct: ExampleProtocol {
+class ExampleClass: ExampleProtocol {
     func exampleFunction() {
-        print("ExampleStruct")
+        print("ExampleClass")
     }
 }
 
-let example1: ExampleProtocol = ExampleStruct()
+let example1: ExampleProtocol = ExampleClass()
 example1.exampleFunction()
 
-let example2: ExampleStruct = ExampleStruct()
+let example2: ExampleClass = ExampleClass()
 example2.exampleFunction()

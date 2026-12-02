@@ -7,13 +7,13 @@ import SwiftShims
 import Foundation
 
 class ExampleSuperClass {
-  func exampleFunction(value: Int = 10)
+  func exampleFunction(value: String = "ExampleSuperClass")
   @objc deinit
   init()
 }
 
 @_inheritsConvenienceInitializers class ExampleSubClass : ExampleSuperClass {
-  override func exampleFunction(value: Int = 20)
+  override func exampleFunction(value: String = "ExampleSubClass")
   override init()
   @objc deinit
 }
@@ -42,26 +42,28 @@ bb0(%0 : $Int32, %1 : $UnsafeMutablePointer<Optional<UnsafeMutablePointer<Int8>>
   store %7 to %3                                  // id: %8
   %9 = load %3                                    // users: %12, %13
   // function_ref default argument 0 of ExampleSuperClass.exampleFunction(value:)
-  %10 = function_ref @default argument 0 of main.ExampleSuperClass.exampleFunction(value: Swift.Int) -> () : $@convention(thin) () -> Int // user: %11
-  %11 = apply %10() : $@convention(thin) () -> Int // user: %13
-  %12 = class_method %9, #ExampleSuperClass.exampleFunction : (ExampleSuperClass) -> (Int) -> (), $@convention(method) (Int, @guaranteed ExampleSuperClass) -> () // user: %13
-  %13 = apply %12(%11, %9) : $@convention(method) (Int, @guaranteed ExampleSuperClass) -> ()
-  alloc_global @main.example2 : main.ExampleSubClass // id: %14
-  %15 = global_addr @main.example2 : main.ExampleSubClass : $*ExampleSubClass // users: %20, %19
-  %16 = metatype $@thick ExampleSubClass.Type     // user: %18
+  %10 = function_ref @default argument 0 of main.ExampleSuperClass.exampleFunction(value: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %11
+  %11 = apply %10() : $@convention(thin) () -> @owned String // users: %14, %13
+  %12 = class_method %9, #ExampleSuperClass.exampleFunction : (ExampleSuperClass) -> (String) -> (), $@convention(method) (@guaranteed String, @guaranteed ExampleSuperClass) -> () // user: %13
+  %13 = apply %12(%11, %9) : $@convention(method) (@guaranteed String, @guaranteed ExampleSuperClass) -> ()
+  release_value %11                               // id: %14
+  alloc_global @main.example2 : main.ExampleSubClass // id: %15
+  %16 = global_addr @main.example2 : main.ExampleSubClass : $*ExampleSubClass // users: %21, %20
+  %17 = metatype $@thick ExampleSubClass.Type     // user: %19
   // function_ref ExampleSubClass.__allocating_init()
-  %17 = function_ref @main.ExampleSubClass.__allocating_init() -> main.ExampleSubClass : $@convention(method) (@thick ExampleSubClass.Type) -> @owned ExampleSubClass // user: %18
-  %18 = apply %17(%16) : $@convention(method) (@thick ExampleSubClass.Type) -> @owned ExampleSubClass // user: %19
-  store %18 to %15                                // id: %19
-  %20 = load %15                                  // users: %23, %24
+  %18 = function_ref @main.ExampleSubClass.__allocating_init() -> main.ExampleSubClass : $@convention(method) (@thick ExampleSubClass.Type) -> @owned ExampleSubClass // user: %19
+  %19 = apply %18(%17) : $@convention(method) (@thick ExampleSubClass.Type) -> @owned ExampleSubClass // user: %20
+  store %19 to %16                                // id: %20
+  %21 = load %16                                  // users: %24, %25
   // function_ref default argument 0 of ExampleSubClass.exampleFunction(value:)
-  %21 = function_ref @default argument 0 of main.ExampleSubClass.exampleFunction(value: Swift.Int) -> () : $@convention(thin) () -> Int // user: %22
-  %22 = apply %21() : $@convention(thin) () -> Int // user: %24
-  %23 = class_method %20, #ExampleSubClass.exampleFunction : (ExampleSubClass) -> (Int) -> (), $@convention(method) (Int, @guaranteed ExampleSubClass) -> () // user: %24
-  %24 = apply %23(%22, %20) : $@convention(method) (Int, @guaranteed ExampleSubClass) -> ()
-  %25 = integer_literal $Builtin.Int32, 0         // user: %26
-  %26 = struct $Int32 (%25)                       // user: %27
-  return %26                                      // id: %27
+  %22 = function_ref @default argument 0 of main.ExampleSubClass.exampleFunction(value: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %23
+  %23 = apply %22() : $@convention(thin) () -> @owned String // users: %26, %25
+  %24 = class_method %21, #ExampleSubClass.exampleFunction : (ExampleSubClass) -> (String) -> (), $@convention(method) (@guaranteed String, @guaranteed ExampleSubClass) -> () // user: %25
+  %25 = apply %24(%23, %21) : $@convention(method) (@guaranteed String, @guaranteed ExampleSubClass) -> ()
+  release_value %23                               // id: %26
+  %27 = integer_literal $Builtin.Int32, 0         // user: %28
+  %28 = struct $Int32 (%27)                       // user: %29
+  return %28                                      // id: %29
 } // end sil function 'main'
 
 // ExampleSubClass.__allocating_init()
@@ -78,46 +80,49 @@ bb0(%0 : $@thick ExampleSubClass.Type):
 
 // default argument 0 of ExampleSuperClass.exampleFunction(value:)
 // Isolation: unspecified
-sil hidden @default argument 0 of main.ExampleSuperClass.exampleFunction(value: Swift.Int) -> () : $@convention(thin) () -> Int {
+sil hidden @default argument 0 of main.ExampleSuperClass.exampleFunction(value: Swift.String) -> () : $@convention(thin) () -> @owned String {
 bb0:
-  %0 = integer_literal $Builtin.Int64, 10         // user: %1
-  %1 = struct $Int (%0)                           // user: %2
-  return %1                                       // id: %2
-} // end sil function 'default argument 0 of main.ExampleSuperClass.exampleFunction(value: Swift.Int) -> ()'
+  %0 = string_literal utf8 "ExampleSuperClass"    // user: %5
+  %1 = integer_literal $Builtin.Word, 17          // user: %5
+  %2 = integer_literal $Builtin.Int1, -1          // user: %5
+  %3 = metatype $@thin String.Type                // user: %5
+  // function_ref String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
+  %4 = function_ref @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %5
+  %5 = apply %4(%0, %1, %2, %3) : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %6
+  return %5                                       // id: %6
+} // end sil function 'default argument 0 of main.ExampleSuperClass.exampleFunction(value: Swift.String) -> ()'
 
 // default argument 0 of ExampleSubClass.exampleFunction(value:)
 // Isolation: unspecified
-sil hidden @default argument 0 of main.ExampleSubClass.exampleFunction(value: Swift.Int) -> () : $@convention(thin) () -> Int {
+sil hidden @default argument 0 of main.ExampleSubClass.exampleFunction(value: Swift.String) -> () : $@convention(thin) () -> @owned String {
 bb0:
-  %0 = integer_literal $Builtin.Int64, 20         // user: %1
-  %1 = struct $Int (%0)                           // user: %2
-  return %1                                       // id: %2
-} // end sil function 'default argument 0 of main.ExampleSubClass.exampleFunction(value: Swift.Int) -> ()'
+  %0 = string_literal utf8 "ExampleSubClass"      // user: %5
+  %1 = integer_literal $Builtin.Word, 15          // user: %5
+  %2 = integer_literal $Builtin.Int1, -1          // user: %5
+  %3 = metatype $@thin String.Type                // user: %5
+  // function_ref String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
+  %4 = function_ref @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %5
+  %5 = apply %4(%0, %1, %2, %3) : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String // user: %6
+  return %5                                       // id: %6
+} // end sil function 'default argument 0 of main.ExampleSubClass.exampleFunction(value: Swift.String) -> ()'
 
-// Int.init(_builtinIntegerLiteral:)
+// String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
 // Isolation: unspecified
-sil public_external [transparent] @Swift.Int.init(_builtinIntegerLiteral: Builtin.IntLiteral) -> Swift.Int : $@convention(method) (Builtin.IntLiteral, @thin Int.Type) -> Int {
-// %0                                             // user: %2
-bb0(%0 : $Builtin.IntLiteral, %1 : $@thin Int.Type):
-  %2 = builtin "s_to_s_checked_trunc_IntLiteral_Int64"(%0) : $(Builtin.Int64, Builtin.Int1) // user: %3
-  %3 = tuple_extract %2, 0                        // user: %4
-  %4 = struct $Int (%3)                           // user: %5
-  return %4                                       // id: %5
-} // end sil function 'Swift.Int.init(_builtinIntegerLiteral: Builtin.IntLiteral) -> Swift.Int'
+sil [heuristic_always_inline] [readonly] [_semantics "string.makeUTF8"] @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String
 
 // ExampleSuperClass.exampleFunction(value:)
 // Isolation: unspecified
-sil hidden @main.ExampleSuperClass.exampleFunction(value: Swift.Int) -> () : $@convention(method) (Int, @guaranteed ExampleSuperClass) -> () {
-// %0 "value"                                     // users: %24, %2
+sil hidden @main.ExampleSuperClass.exampleFunction(value: Swift.String) -> () : $@convention(method) (@guaranteed String, @guaranteed ExampleSuperClass) -> () {
+// %0 "value"                                     // users: %25, %23, %2
 // %1 "self"                                      // user: %3
-bb0(%0 : $Int, %1 : $ExampleSuperClass):
+bb0(%0 : $String, %1 : $ExampleSuperClass):
   debug_value %0, let, name "value", argno 1      // id: %2
   debug_value %1, let, name "self", argno 2       // id: %3
   %4 = integer_literal $Builtin.Word, 2           // user: %6
   // function_ref _allocateUninitializedArray<A>(_:)
   %5 = function_ref @Swift._allocateUninitializedArray<A>(Builtin.Word) -> ([A], Builtin.RawPointer) : $@convention(thin) <τ_0_0> (Builtin.Word) -> (@owned Array<τ_0_0>, Builtin.RawPointer) // user: %6
   %6 = apply %5<Any>(%4) : $@convention(thin) <τ_0_0> (Builtin.Word) -> (@owned Array<τ_0_0>, Builtin.RawPointer) // user: %7
-  %7 = tuple_extract %6, 0                        // users: %8, %26
+  %7 = tuple_extract %6, 0                        // users: %8, %27
   %8 = struct_extract %7, #Array._buffer          // user: %9
   %9 = struct_extract %8, #_ArrayBuffer._storage  // user: %10
   %10 = struct_extract %9, #_BridgeStorage.rawValue // user: %11
@@ -133,35 +138,32 @@ bb0(%0 : $Int, %1 : $ExampleSuperClass):
   %19 = init_existential_addr %12, $String        // user: %20
   store %18 to %19                                // id: %20
   %21 = integer_literal $Builtin.Word, 1          // user: %22
-  %22 = index_addr %12, %21                       // user: %23
-  %23 = init_existential_addr %22, $Int           // user: %24
-  store %0 to %23                                 // id: %24
+  %22 = index_addr %12, %21                       // user: %24
+  retain_value %0                                 // id: %23
+  %24 = init_existential_addr %22, $String        // user: %25
+  store %0 to %24                                 // id: %25
   // function_ref _finalizeUninitializedArray<A>(_:)
-  %25 = function_ref @Swift._finalizeUninitializedArray<A>(__owned [A]) -> [A] : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // user: %26
-  %26 = apply %25<Any>(%7) : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // users: %35, %32
+  %26 = function_ref @Swift._finalizeUninitializedArray<A>(__owned [A]) -> [A] : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // user: %27
+  %27 = apply %26<Any>(%7) : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // users: %36, %33
   // function_ref default argument 1 of print(_:separator:terminator:)
-  %27 = function_ref @default argument 1 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %28
-  %28 = apply %27() : $@convention(thin) () -> @owned String // users: %34, %32
+  %28 = function_ref @default argument 1 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %29
+  %29 = apply %28() : $@convention(thin) () -> @owned String // users: %35, %33
   // function_ref default argument 2 of print(_:separator:terminator:)
-  %29 = function_ref @default argument 2 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %30
-  %30 = apply %29() : $@convention(thin) () -> @owned String // users: %33, %32
+  %30 = function_ref @default argument 2 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %31
+  %31 = apply %30() : $@convention(thin) () -> @owned String // users: %34, %33
   // function_ref print(_:separator:terminator:)
-  %31 = function_ref @Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> () // user: %32
-  %32 = apply %31(%26, %28, %30) : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> ()
-  release_value %30                               // id: %33
-  release_value %28                               // id: %34
-  release_value %26                               // id: %35
-  %36 = tuple ()                                  // user: %37
-  return %36                                      // id: %37
-} // end sil function 'main.ExampleSuperClass.exampleFunction(value: Swift.Int) -> ()'
+  %32 = function_ref @Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> () // user: %33
+  %33 = apply %32(%27, %29, %31) : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> ()
+  release_value %31                               // id: %34
+  release_value %29                               // id: %35
+  release_value %27                               // id: %36
+  %37 = tuple ()                                  // user: %38
+  return %37                                      // id: %38
+} // end sil function 'main.ExampleSuperClass.exampleFunction(value: Swift.String) -> ()'
 
 // _allocateUninitializedArray<A>(_:)
 // Isolation: unspecified
 sil [heuristic_always_inline] [_semantics "array.uninitialized_intrinsic"] @Swift._allocateUninitializedArray<A>(Builtin.Word) -> ([A], Builtin.RawPointer) : $@convention(thin) <Element> (Builtin.Word) -> (@owned Array<Element>, Builtin.RawPointer)
-
-// String.init(_builtinStringLiteral:utf8CodeUnitCount:isASCII:)
-// Isolation: unspecified
-sil [heuristic_always_inline] [readonly] [_semantics "string.makeUTF8"] @Swift.String.init(_builtinStringLiteral: Builtin.RawPointer, utf8CodeUnitCount: Builtin.Word, isASCII: Builtin.Int1) -> Swift.String : $@convention(method) (Builtin.RawPointer, Builtin.Word, Builtin.Int1, @thin String.Type) -> @owned String
 
 // _finalizeUninitializedArray<A>(_:)
 // Isolation: unspecified
@@ -262,17 +264,17 @@ bb0(%0 : $ExampleSuperClass):
 
 // ExampleSubClass.exampleFunction(value:)
 // Isolation: unspecified
-sil hidden @main.ExampleSubClass.exampleFunction(value: Swift.Int) -> () : $@convention(method) (Int, @guaranteed ExampleSubClass) -> () {
-// %0 "value"                                     // users: %24, %2
+sil hidden @main.ExampleSubClass.exampleFunction(value: Swift.String) -> () : $@convention(method) (@guaranteed String, @guaranteed ExampleSubClass) -> () {
+// %0 "value"                                     // users: %25, %23, %2
 // %1 "self"                                      // user: %3
-bb0(%0 : $Int, %1 : $ExampleSubClass):
+bb0(%0 : $String, %1 : $ExampleSubClass):
   debug_value %0, let, name "value", argno 1      // id: %2
   debug_value %1, let, name "self", argno 2       // id: %3
   %4 = integer_literal $Builtin.Word, 2           // user: %6
   // function_ref _allocateUninitializedArray<A>(_:)
   %5 = function_ref @Swift._allocateUninitializedArray<A>(Builtin.Word) -> ([A], Builtin.RawPointer) : $@convention(thin) <τ_0_0> (Builtin.Word) -> (@owned Array<τ_0_0>, Builtin.RawPointer) // user: %6
   %6 = apply %5<Any>(%4) : $@convention(thin) <τ_0_0> (Builtin.Word) -> (@owned Array<τ_0_0>, Builtin.RawPointer) // user: %7
-  %7 = tuple_extract %6, 0                        // users: %8, %26
+  %7 = tuple_extract %6, 0                        // users: %8, %27
   %8 = struct_extract %7, #Array._buffer          // user: %9
   %9 = struct_extract %8, #_ArrayBuffer._storage  // user: %10
   %10 = struct_extract %9, #_BridgeStorage.rawValue // user: %11
@@ -288,27 +290,28 @@ bb0(%0 : $Int, %1 : $ExampleSubClass):
   %19 = init_existential_addr %12, $String        // user: %20
   store %18 to %19                                // id: %20
   %21 = integer_literal $Builtin.Word, 1          // user: %22
-  %22 = index_addr %12, %21                       // user: %23
-  %23 = init_existential_addr %22, $Int           // user: %24
-  store %0 to %23                                 // id: %24
+  %22 = index_addr %12, %21                       // user: %24
+  retain_value %0                                 // id: %23
+  %24 = init_existential_addr %22, $String        // user: %25
+  store %0 to %24                                 // id: %25
   // function_ref _finalizeUninitializedArray<A>(_:)
-  %25 = function_ref @Swift._finalizeUninitializedArray<A>(__owned [A]) -> [A] : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // user: %26
-  %26 = apply %25<Any>(%7) : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // users: %35, %32
+  %26 = function_ref @Swift._finalizeUninitializedArray<A>(__owned [A]) -> [A] : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // user: %27
+  %27 = apply %26<Any>(%7) : $@convention(thin) <τ_0_0> (@owned Array<τ_0_0>) -> @owned Array<τ_0_0> // users: %36, %33
   // function_ref default argument 1 of print(_:separator:terminator:)
-  %27 = function_ref @default argument 1 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %28
-  %28 = apply %27() : $@convention(thin) () -> @owned String // users: %34, %32
+  %28 = function_ref @default argument 1 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %29
+  %29 = apply %28() : $@convention(thin) () -> @owned String // users: %35, %33
   // function_ref default argument 2 of print(_:separator:terminator:)
-  %29 = function_ref @default argument 2 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %30
-  %30 = apply %29() : $@convention(thin) () -> @owned String // users: %33, %32
+  %30 = function_ref @default argument 2 of Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) () -> @owned String // user: %31
+  %31 = apply %30() : $@convention(thin) () -> @owned String // users: %34, %33
   // function_ref print(_:separator:terminator:)
-  %31 = function_ref @Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> () // user: %32
-  %32 = apply %31(%26, %28, %30) : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> ()
-  release_value %30                               // id: %33
-  release_value %28                               // id: %34
-  release_value %26                               // id: %35
-  %36 = tuple ()                                  // user: %37
-  return %36                                      // id: %37
-} // end sil function 'main.ExampleSubClass.exampleFunction(value: Swift.Int) -> ()'
+  %32 = function_ref @Swift.print(_: Any..., separator: Swift.String, terminator: Swift.String) -> () : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> () // user: %33
+  %33 = apply %32(%27, %29, %31) : $@convention(thin) (@guaranteed Array<Any>, @guaranteed String, @guaranteed String) -> ()
+  release_value %31                               // id: %34
+  release_value %29                               // id: %35
+  release_value %27                               // id: %36
+  %37 = tuple ()                                  // user: %38
+  return %37                                      // id: %38
+} // end sil function 'main.ExampleSubClass.exampleFunction(value: Swift.String) -> ()'
 
 // ExampleSubClass.init()
 // Isolation: unspecified
@@ -379,13 +382,13 @@ bb0(%0 : $*Array<Element>):
 } // end sil function 'Swift.Array._endMutation() -> ()'
 
 sil_vtable ExampleSuperClass {
-  #ExampleSuperClass.exampleFunction: (ExampleSuperClass) -> (Int) -> () : @main.ExampleSuperClass.exampleFunction(value: Swift.Int) -> ()	// ExampleSuperClass.exampleFunction(value:)
+  #ExampleSuperClass.exampleFunction: (ExampleSuperClass) -> (String) -> () : @main.ExampleSuperClass.exampleFunction(value: Swift.String) -> ()	// ExampleSuperClass.exampleFunction(value:)
   #ExampleSuperClass.init!allocator: (ExampleSuperClass.Type) -> () -> ExampleSuperClass : @main.ExampleSuperClass.__allocating_init() -> main.ExampleSuperClass	// ExampleSuperClass.__allocating_init()
   #ExampleSuperClass.deinit!deallocator: @main.ExampleSuperClass.__deallocating_deinit	// ExampleSuperClass.__deallocating_deinit
 }
 
 sil_vtable ExampleSubClass {
-  #ExampleSuperClass.exampleFunction: (ExampleSuperClass) -> (Int) -> () : @main.ExampleSubClass.exampleFunction(value: Swift.Int) -> () [override]	// ExampleSubClass.exampleFunction(value:)
+  #ExampleSuperClass.exampleFunction: (ExampleSuperClass) -> (String) -> () : @main.ExampleSubClass.exampleFunction(value: Swift.String) -> () [override]	// ExampleSubClass.exampleFunction(value:)
   #ExampleSuperClass.init!allocator: (ExampleSuperClass.Type) -> () -> ExampleSuperClass : @main.ExampleSubClass.__allocating_init() -> main.ExampleSubClass [override]	// ExampleSubClass.__allocating_init()
   #ExampleSubClass.deinit!deallocator: @main.ExampleSubClass.__deallocating_deinit	// ExampleSubClass.__deallocating_deinit
 }
